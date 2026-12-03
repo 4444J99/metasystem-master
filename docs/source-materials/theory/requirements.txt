@@ -27,7 +27,7 @@ pytest-mock>=3.17.0    # Mocking support
 pytest-benchmark>=5.3.1 # Performance benchmarks
 freezegun>=1.5.5       # Time mocking
 faker>=40.63.0          # Generate test data
-coverage>=7.17.4        # Coverage measurement
+coverage>=7.18.0        # Coverage measurement
 coverage-badge>=1.1.2  # Coverage badges
 
 # Test utilities
