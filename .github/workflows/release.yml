@@ -1,7 +1,8 @@
 # Release automation for metasystem-master (#22).
 # Tag-based GitHub Releases: push a v* tag and this workflow builds the three
-# publishable packages, packages each dist/ as a tarball, and creates the
-# GitHub Release for the tag with the tarballs attached. workflow_dispatch
+# publishable packages, packages each dist/ plus its package.json as a tarball
+# (so a downloaded artifact can install its runtime dependencies), and creates
+# the GitHub Release for the tag with the tarballs attached. workflow_dispatch
 # exercises the same build + packaging path without cutting a tag.
 # FORK (not done here): publishing to npm needs a registry token / trusted
 # publisher, which is the owner's provisioning call. GitHub Releases are the
@@ -40,7 +41,12 @@ jobs:
           mkdir -p release-artifacts
           for pkg in core-engine performance-sdk audio-synthesis-bridge; do
             version=$(node -p "require('./packages/${pkg}/package.json').version")
-            tar -czf "release-artifacts/${pkg}-${version}.tar.gz" -C "packages/${pkg}" dist
+            # Include the package manifest alongside dist/: the compiled server
+            # imports runtime dependencies (express, socket.io, ...), so a
+            # downloaded artifact must carry package.json to install them
+            # (pnpm install --prod after extracting) instead of failing with
+            # ERR_MODULE_NOT_FOUND.
+            tar -czf "release-artifacts/${pkg}-${version}.tar.gz" -C "packages/${pkg}" dist package.json
           done
           ls -la release-artifacts/
       - name: Upload artifacts (dispatch verification)

@@ -123,7 +123,8 @@ A formal, assessment-ready analysis of the bounds, determinism conditions, compl
 ## Quick Start
 
 Install, run, and smoke-test the core engine from a clean checkout. Requires
-Node 22 (`.nvmrc`) and pnpm 9 (`packageManager` in `package.json`).
+Node 22.12 or later within Node 22, or another Node version listed in the
+`engines` field of `package.json`, and pnpm 9 (`packageManager` in `package.json`).
 
 ```bash
 pnpm install --frozen-lockfile
@@ -141,8 +142,9 @@ pnpm --filter @omni-dromenon/core-engine test:bench -- \
 ```
 
 The benchmark is the seeded in-process consensus check documented under
-Reproducibility commands; it asserts no threshold, it only proves the engine
-runs its consensus path end to end.
+Reproducibility commands: it calls `computeConsensus` in process over the seeded
+cohorts and asserts no threshold. It says nothing about the running server's
+consensus path — the health probe above is the check for the running service.
 
 ## Reproducibility commands
 
