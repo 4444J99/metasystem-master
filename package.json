@@ -29,5 +29,32 @@
     "@typescript-eslint/parser": "8.70.1",
     "eslint": "9.39.5",
     "typescript": "npm:@typescript/typescript6@^6.0.2"
+  },
+  "pnpm": {
+    "overrides": {
+      "proxy-addr@>=2 <2.0.8": "^2.0.8",
+      "protobufjs@>=7 <7.6.6": "^7.6.6",
+      "cross-spawn@>=7 <7.1.2": "^7.1.2",
+      "jayson>ws": "^7.5.14",
+      "@walletconnect/jsonrpc-ws-connection>ws": "^7.5.14",
+      "engine.io>ws": "^8.23.1",
+      "engine.io-client>ws": "^8.23.1",
+      "socket.io-adapter>ws": "^8.23.1",
+      "osc>ws": "^8.23.1",
+      "viem>ws": "^8.23.1",
+      "rpc-websockets>ws": "^8.23.1",
+      "@trezor/websocket-client>ws": "^8.23.1",
+      "@xrplf/isomorphic>ws": "^8.23.1",
+      "@solana/rpc-subscriptions-channel-websocket@7>ws": "^8.23.1",
+      "socket.io-parser@>=4 <4.2.7": "^4.2.7",
+      "engine.io@>=6 <6.6.13": "^6.6.13",
+      "lodash@>=4 <4.18.1": "^4.18.1",
+      "brace-expansion@>=5 <5.1.2": "^5.1.2",
+      "body-parser@>=2 <2.4.0": "^2.4.0",
+      "follow-redirects@>=1 <1.16.3": "^1.16.3",
+      "qs@>=6 <6.17.1": "^6.17.1",
+      "ip-address@>=10 <10.7.7": "^10.7.7",
+      "pbkdf2@>=3 <3.1.7": "^3.1.7"
+    }
   }
 }
