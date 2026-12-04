@@ -1,4 +1,4 @@
-# seed.yaml — Automation Contract for organvm-ii-poiesis/metasystem-master
+# seed.yaml — Automation Contract for 4444J99/metasystem-master
 # Schema: seed/v1.0
 # Generated: 2026-02-17 (SENSORIA Sprint)
 
@@ -6,22 +6,30 @@ schema_version: "1.0"
 organ: II
 organ_name: Art
 repo: metasystem-master
-org: organvm-ii-poiesis
+org: 4444J99
 
 metadata:
   implementation_status: ACTIVE
   tier: flagship
   promotion_status: PUBLIC_PROCESS
-  last_validated: "2026-02-11"
+  last_validated: "2026-12-04"
   generated: "2026-02-17"
   sprint: "SENSORIA"
   language: typescript
+  release_workflow: ".github/workflows/release.yml"
+  install_command: "pnpm install --frozen-lockfile"
+  smoke_command: "curl -f http://localhost:3000/health"
 
 agents:
   - name: ci
     trigger: on_push
-    workflow: .github/workflows/ci-mixed.yml
+    workflow: .github/workflows/metasystem-ci.yml
     description: "Continuous integration pipeline"
+
+  - name: evidence
+    trigger: on_push
+    workflow: .github/workflows/core-engine-evidence.yml
+    description: "Core-engine evidence: strict test/bench verification"
 
 produces:
   - type: creative-artifact

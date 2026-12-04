@@ -120,6 +120,30 @@ A formal, assessment-ready analysis of the bounds, determinism conditions, compl
 
 ---
 
+## Quick Start
+
+Install, run, and smoke-test the core engine from a clean checkout. Requires
+Node 22 (`.nvmrc`) and pnpm 9 (`packageManager` in `package.json`).
+
+```bash
+pnpm install --frozen-lockfile
+pnpm run build
+pnpm --filter @omni-dromenon/core-engine start
+```
+
+The core engine serves on port 3000 by default (`PORT` overrides it; see
+`packages/core-engine/src/config.ts`). With it running, smoke-test it:
+
+```bash
+curl -f http://localhost:3000/health
+pnpm --filter @omni-dromenon/core-engine test:bench -- \
+  --output benchmark-results/consensus-baseline.json
+```
+
+The benchmark is the seeded in-process consensus check documented under
+Reproducibility commands; it asserts no threshold, it only proves the engine
+runs its consensus path end to end.
+
 ## Reproducibility commands
 
 From the repository root, with the locked workspace dependencies available:

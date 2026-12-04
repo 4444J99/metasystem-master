@@ -1,0 +1,78 @@
+# Release automation for metasystem-master (#22).
+# Tag-based GitHub Releases: push a v* tag and this workflow builds the three
+# publishable packages, packages each dist/ as a tarball, and creates the
+# GitHub Release for the tag with the tarballs attached. workflow_dispatch
+# exercises the same build + packaging path without cutting a tag.
+# FORK (not done here): publishing to npm needs a registry token / trusted
+# publisher, which is the owner's provisioning call. GitHub Releases are the
+# release artifact for now; the publish step can be added later without
+# re-deriving this workflow.
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v4
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: "pnpm"
+      - run: node tools/ci/check-runtime.mjs
+      - run: pnpm install --frozen-lockfile
+      - name: Build publishable packages
+        run: pnpm run build
+      - name: Package release artifacts
+        run: |
+          mkdir -p release-artifacts
+          for pkg in core-engine performance-sdk audio-synthesis-bridge; do
+            version=$(node -p "require('./packages/${pkg}/package.json').version")
+            tar -czf "release-artifacts/${pkg}-${version}.tar.gz" -C "packages/${pkg}" dist
+          done
+          ls -la release-artifacts/
+      - name: Upload artifacts (dispatch verification)
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: release-artifacts
+          path: release-artifacts/
+      - name: Extract release notes from CHANGELOG.md
+        if: github.event_name == 'push'
+        id: notes
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          awk -v ver="$version" '
+            substr($0,1,4) == "## [" { if (found) exit; if (index($0, "[" ver "]")) found=1; next }
+            found && substr($0,1,1) == "[" { exit }
+            found { print }
+          ' CHANGELOG.md > release-notes.md
+          if [ -s release-notes.md ]; then
+            echo "notes=file" >> "$GITHUB_OUTPUT"
+          else
+            echo "notes=generated" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Create GitHub Release
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "${{ steps.notes.outputs.notes }}" = "file" ]; then
+            gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" \
+              --notes-file release-notes.md release-artifacts/*.tar.gz
+          else
+            gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" \
+              --generate-notes release-artifacts/*.tar.gz
+          fi
